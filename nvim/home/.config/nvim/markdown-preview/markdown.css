@@ -1,0 +1,312 @@
+/* Catppuccin Macchiato theme for markdown-preview.nvim */
+
+:root {
+	--rosewater: #f4dbd6;
+	--flamingo: #f0c6c6;
+	--pink: #f5bde6;
+	--mauve: #c6a0f6;
+	--red: #ed8796;
+	--maroon: #ee99a0;
+	--peach: #f5a97f;
+	--yellow: #eed49f;
+	--green: #a6da95;
+	--teal: #8bd5ca;
+	--sky: #91d7e3;
+	--sapphire: #7dc4e4;
+	--blue: #8aadf4;
+	--lavender: #b7bdf8;
+	--text: #cad3f5;
+	--subtext1: #b8c0e0;
+	--subtext0: #a5adcb;
+	--overlay2: #939ab7;
+	--overlay1: #8087a2;
+	--overlay0: #6e738d;
+	--surface2: #5b6078;
+	--surface1: #494d64;
+	--surface0: #363a4f;
+	--base: #24273a;
+	--mantle: #1e2030;
+	--crust: #181926;
+	color-scheme: dark;
+}
+
+html,
+body,
+#page-ctn {
+	background: var(--base) !important;
+	color: var(--text);
+}
+
+#page-header {
+	background: var(--mantle) !important;
+	border-bottom: 1px solid var(--surface0) !important;
+	color: var(--subtext0);
+}
+
+#page-header h3 {
+	color: var(--subtext0);
+}
+
+#page-header svg {
+	fill: var(--subtext0);
+}
+
+.markdown-body {
+	box-sizing: border-box;
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 32px 40px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+	font-size: 16px;
+	line-height: 1.65;
+	color: var(--text);
+	background: var(--base);
+	word-wrap: break-word;
+}
+
+.markdown-body > *:first-child {
+	margin-top: 0 !important;
+}
+
+.markdown-body p,
+.markdown-body blockquote,
+.markdown-body ul,
+.markdown-body ol,
+.markdown-body dl,
+.markdown-body table,
+.markdown-body pre,
+.markdown-body details {
+	margin-top: 0;
+	margin-bottom: 16px;
+}
+
+/* Headings */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+	margin-top: 28px;
+	margin-bottom: 16px;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+.markdown-body h1 {
+	font-size: 2em;
+	color: var(--red);
+	padding-bottom: 0.3em;
+	border-bottom: 1px solid var(--surface0);
+}
+
+.markdown-body h2 {
+	font-size: 1.5em;
+	color: var(--peach);
+	padding-bottom: 0.3em;
+	border-bottom: 1px solid var(--surface0);
+}
+
+.markdown-body h3 { font-size: 1.25em; color: var(--yellow); }
+.markdown-body h4 { font-size: 1em; color: var(--green); }
+.markdown-body h5 { font-size: 0.875em; color: var(--sapphire); }
+.markdown-body h6 { font-size: 0.85em; color: var(--lavender); }
+
+/* Anchor icons next to headings */
+.markdown-body .anchor,
+.markdown-body .header-anchor {
+	color: var(--overlay0);
+	text-decoration: none;
+}
+
+/* Inline text */
+.markdown-body a {
+	color: var(--blue);
+	text-decoration: none;
+}
+
+.markdown-body a:hover {
+	text-decoration: underline;
+}
+
+.markdown-body strong {
+	color: var(--maroon);
+	font-weight: 600;
+}
+
+.markdown-body em {
+	color: var(--pink);
+}
+
+.markdown-body del {
+	color: var(--overlay1);
+}
+
+.markdown-body mark {
+	background: var(--yellow);
+	color: var(--base);
+	padding: 0 2px;
+	border-radius: 3px;
+}
+
+.markdown-body kbd {
+	display: inline-block;
+	padding: 2px 6px;
+	font-size: 0.85em;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	color: var(--text);
+	background: var(--surface0);
+	border: 1px solid var(--surface1);
+	border-bottom-width: 2px;
+	border-radius: 4px;
+}
+
+.markdown-body hr {
+	height: 2px;
+	margin: 24px 0;
+	padding: 0;
+	border: 0;
+	background: var(--surface0);
+}
+
+/* Lists */
+.markdown-body ul,
+.markdown-body ol {
+	padding-left: 2em;
+}
+
+.markdown-body li + li {
+	margin-top: 0.25em;
+}
+
+.markdown-body li::marker {
+	color: var(--overlay2);
+}
+
+.markdown-body input[type="checkbox"] {
+	accent-color: var(--green);
+	margin-right: 0.4em;
+}
+
+/* Blockquotes */
+.markdown-body blockquote {
+	margin-left: 0;
+	padding: 4px 16px;
+	color: var(--subtext0);
+	background: var(--mantle);
+	border-left: 4px solid var(--mauve);
+	border-radius: 0 6px 6px 0;
+}
+
+.markdown-body blockquote > :last-child {
+	margin-bottom: 0;
+}
+
+/* Code */
+.markdown-body code,
+.markdown-body tt {
+	padding: 0.2em 0.4em;
+	font-size: 0.875em;
+	font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+	color: var(--green);
+	background: var(--surface0);
+	border-radius: 5px;
+}
+
+.markdown-body pre {
+	padding: 16px;
+	overflow: auto;
+	font-size: 0.875em;
+	line-height: 1.5;
+	background: var(--mantle) !important;
+	border: 1px solid var(--surface0);
+	border-radius: 8px;
+}
+
+.markdown-body pre code {
+	padding: 0;
+	font-size: 100%;
+	color: var(--text);
+	background: transparent;
+	border-radius: 0;
+}
+
+/* Tables */
+.markdown-body table {
+	display: block;
+	width: max-content;
+	max-width: 100%;
+	overflow: auto;
+	border-spacing: 0;
+	border-collapse: collapse;
+}
+
+.markdown-body th,
+.markdown-body td {
+	padding: 6px 13px;
+	border: 1px solid var(--surface1);
+}
+
+.markdown-body th {
+	font-weight: 600;
+	color: var(--lavender);
+	background: var(--mantle);
+}
+
+.markdown-body tr {
+	background: var(--base);
+}
+
+.markdown-body tr:nth-child(2n) {
+	background: var(--mantle);
+}
+
+/* Images */
+.markdown-body img {
+	max-width: 100%;
+	background: transparent;
+	border-radius: 6px;
+}
+
+/* Details / summary */
+.markdown-body summary {
+	cursor: pointer;
+	color: var(--sapphire);
+}
+
+/* Footnotes */
+.markdown-body .footnotes {
+	font-size: 0.875em;
+	color: var(--subtext0);
+	border-top: 1px solid var(--surface0);
+}
+
+/* Table of contents ([[toc]]) */
+.markdown-body .table-of-contents ul {
+	list-style: none;
+	padding-left: 1.2em;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--mantle);
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--surface1);
+	border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--surface2);
+}
+
+::selection {
+	background: var(--surface2);
+	color: var(--text);
+}

@@ -1,0 +1,111 @@
+/* Catppuccin Macchiato theme for highlight.js (markdown-preview.nvim code blocks) */
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #cad3f5; /* text */
+	background: #1e2030; /* mantle */
+}
+
+.hljs-comment,
+.hljs-quote {
+	color: #939ab7; /* overlay2 */
+	font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag {
+	color: #c6a0f6; /* mauve */
+}
+
+.hljs-built_in,
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-title.class_ {
+	color: #eed49f; /* yellow */
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-section {
+	color: #8aadf4; /* blue */
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-template-tag {
+	color: #a6da95; /* green */
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet {
+	color: #f5a97f; /* peach */
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-params {
+	color: #cad3f5; /* text */
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-property {
+	color: #8aadf4; /* blue */
+}
+
+.hljs-name,
+.hljs-tag {
+	color: #8bd5ca; /* teal */
+}
+
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+	color: #eed49f; /* yellow */
+}
+
+.hljs-meta,
+.hljs-meta .hljs-keyword {
+	color: #f5a97f; /* peach */
+}
+
+.hljs-meta .hljs-string {
+	color: #a6da95; /* green */
+}
+
+.hljs-operator,
+.hljs-punctuation {
+	color: #91d7e3; /* sky */
+}
+
+.hljs-subst {
+	color: #f4dbd6; /* rosewater */
+}
+
+.hljs-link {
+	color: #8aadf4; /* blue */
+	text-decoration: underline;
+}
+
+.hljs-deletion {
+	color: #ed8796; /* red */
+	background: rgba(237, 135, 150, 0.12);
+}
+
+.hljs-addition {
+	background: rgba(166, 218, 149, 0.12);
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
