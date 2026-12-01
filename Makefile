@@ -118,6 +118,12 @@ todo:
 .PHONY: hex
 hex:
 	stow --no-folding --dir hex --target "$(HOME)" home
+	sudo stow --no-folding --dir hex --target "/usr/local/bin" bin
+	if launchctl print "gui/$$(id -u)/com.github.ragaoua.dotfiles.hex-meeting-todos" >/dev/null 2>&1; then \
+		launchctl bootout "gui/$$(id -u)/com.github.ragaoua.dotfiles.hex-meeting-todos"; \
+	fi
+	launchctl bootstrap "gui/$$(id -u)" \
+		"$(HOME)/Library/LaunchAgents/com.github.ragaoua.dotfiles.hex-meeting-todos.plist"
 	@echo "Hex config installed. Restart Hex to apply"
 
 .PHONY: hunk

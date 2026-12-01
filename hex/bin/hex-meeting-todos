@@ -1,0 +1,175 @@
+#!/bin/bash
+
+# Sends a Slack DM suggesting to-dos for each Hex meeting that finished since
+# the last run. Claude reads the transcript and posts the suggestions through
+# the claude.ai Slack connector, then a macOS notification points to it, since
+# Slack doesn't notify about messages sent as yourself. Meant to run
+# periodically from launchd. Needs terminal-notifier for the notification.
+# Compatible with the bash 3.2 shipped with macOS.
+
+set -euo pipefail
+
+# launchd starts agents with a minimal PATH
+PATH="${HOME}/.local/bin:/opt/homebrew/bin:/usr/local/bin:${PATH}"
+
+HEX="${HEX:-/Applications/Hex.app/Contents/MacOS/hex}"
+MODEL="${HEX_MEETING_TODOS_MODEL:-sonnet}"
+STATE_DIR="${XDG_STATE_HOME:-${HOME}/.local/state}/hex-meeting-todos"
+PROCESSED="${STATE_DIR}/processed"
+LOCK="${STATE_DIR}/lock"
+
+usage() {
+  cat <<USAGE
+Usage: hex-meeting-todos [option]
+
+Without option, sends suggested to-dos for every finished meeting not handled
+yet. The first run only records the existing meetings, without sending
+anything.
+
+Options:
+  --meeting <id>  Send suggested to-dos for this meeting (id, prefix or
+                  "latest"), handled or not
+  -h, --help      Show this help
+
+Environment:
+  HEX_MEETING_TODOS_MODEL       Claude model (${MODEL})
+USAGE
+}
+
+log() {
+  echo "$(date '+%Y-%m-%dT%H:%M:%S') $*"
+}
+
+# Prints the ids of meetings whose final transcript is ready
+finished_meetings() {
+  "${HEX}" meetings list --json |
+    jq -r '.meetings[]
+      | select(.in_progress == false and .status == "complete"
+        and .transcript_source == "final")
+      | .id'
+}
+
+prompt() {
+  cat <<PROMPT
+The transcript of a meeting I just had is on stdin, recorded by Hex. "You" is
+me, "Them" is everyone else.
+
+Suggest to-do items for me to add to my to-do list: things I committed to,
+was asked to do, or should follow up on. Only include concrete actions that
+are mine; skip what others will do unless I need to follow up on it. Don't
+invent anything the transcript doesn't support. Write each to-do as a short
+imperative line, in the language of the meeting, with a few words of context
+when it isn't obvious.
+
+Then send me exactly one Slack direct message. Format:
+
+*<meeting title>* · <date and time> · <duration>
+Suggested to-dos:
+• <to-do>
+• <to-do>
+
+If there is nothing for me to do, send the header line followed by "No to-dos
+for you in this one." Don't send anything else.
+
+When done, reply with one line only: SENT, the number of to-dos and the link to
+the message, separated by spaces (e.g. "SENT 3 https://..."), if the message was
+sent, or FAILED followed by the reason otherwise.
+PROMPT
+}
+
+# Shows a notification that opens the Slack message when clicked
+notify() {
+  local title="$1" count="$2" link="$3" message
+
+  case "${count}" in
+  0) message="No to-dos for you" ;;
+  1) message="1 suggested to-do" ;;
+  *) message="${count} suggested to-dos" ;;
+  esac
+
+  # Without a link, clicking falls back to bringing Slack forward
+  set -- -title "Meeting to-dos" -subtitle "${title}" \
+    -message "${message} · sent to Slack" -sound default
+  case "${link}" in
+  https://*) set -- "$@" -open "${link}" ;;
+  *) set -- "$@" -activate com.tinyspeck.slackmacgap ;;
+  esac
+
+  terminal-notifier "$@" >/dev/null
+}
+
+send_todos() {
+  local id="$1" transcript reply title status count link
+
+  transcript="$("${HEX}" meetings show "${id}" --md)"
+  if ! grep -q '^\*\*' <<<"${transcript}"; then
+    log "${id}: empty transcript, skipped"
+    return 0
+  fi
+
+  # Run outside any project so no CLAUDE.md or project settings apply
+  reply="$(cd "${STATE_DIR}" && claude -p \
+    --model "${MODEL}" \
+    --no-session-persistence \
+    --allowedTools ToolSearch \
+    --allowedTools mcp__claude_ai_Slack__slack_send_message \
+    -- "$(prompt)" <<<"${transcript}" 2>&1)" || true
+
+  read -r status count link <<<"$(tail -n 1 <<<"${reply}")" || true
+  if [ "${status:-}" != "SENT" ]; then
+    log "${id}: failed: ${reply}"
+    return 1
+  fi
+  log "${id}: sent"
+
+  # The message is out, so a failed notification must not get it sent again
+  title="$(sed -n '1s/^# //p' <<<"${transcript}")"
+  notify "${title}" "${count:-?}" "${link:-}" ||
+    log "${id}: notification failed"
+}
+
+main() {
+  local id
+
+  case "${1:-}" in
+  -h | --help)
+    usage
+    return
+    ;;
+  esac
+
+  mkdir -p "${STATE_DIR}"
+  # Skip this run if another one is still going
+  mkdir "${LOCK}" 2>/dev/null || exit 0
+  trap 'rmdir "${LOCK}"' EXIT
+
+  case "${1:-}" in
+  --meeting)
+    [ -n "${2:-}" ] || {
+      usage >&2
+      exit 2
+    }
+    send_todos "$2"
+    return
+    ;;
+  "") ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+  esac
+
+  if [ ! -f "${PROCESSED}" ]; then
+    finished_meetings >"${PROCESSED}"
+    log "first run: recorded $(wc -l <"${PROCESSED}" | tr -d ' ') existing meetings"
+    return
+  fi
+
+  for id in $(finished_meetings); do
+    grep -qxF "${id}" "${PROCESSED}" && continue
+    # Left unrecorded on failure, so the next run tries again
+    send_todos "${id}" && echo "${id}" >>"${PROCESSED}"
+  done
+}
+
+main "$@"

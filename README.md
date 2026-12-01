@@ -98,7 +98,7 @@ make git
 
 ## Hex
 
-Prerequisites: [OpenCode](#opencode)
+Prerequisites: [OpenCode](#opencode), `claude code`, `terminal-notifier`
 
 Quit Hex, move any existing `~/Library/Application Support/hex/settings.json`
 out of the way, then:
