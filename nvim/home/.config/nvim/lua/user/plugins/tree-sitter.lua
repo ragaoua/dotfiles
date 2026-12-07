@@ -4,8 +4,18 @@ return { -- Highlight, edit, and navigate code
 	build = ":TSUpdate",
 	main = "nvim-treesitter.configs",
 	opts = {
-		highlight = { enable = true },
+		highlight = {
+			enable = true,
+			disable = function(_, buf)
+				return require("user.bigfile").is_big(buf)
+			end,
+		},
 		auto_install = true,
-		indent = { enable = true },
+		indent = {
+			enable = true,
+			disable = function(_, buf)
+				return require("user.bigfile").is_big(buf)
+			end,
+		},
 	},
 }

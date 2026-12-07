@@ -45,3 +45,18 @@ vim.api.nvim_create_autocmd("BufReadCmd", {
 		end)
 	end,
 })
+
+-- Large files: no treesitter folds, and stop treesitter if a builtin ftplugin (e.g. lua) started it.
+-- Plugins check require("user.bigfile").is_big() themselves.
+vim.api.nvim_create_autocmd("FileType", {
+	group = augroup,
+	callback = function(args)
+		if not require("user.bigfile").is_big(args.buf) then
+			return
+		end
+		pcall(vim.treesitter.stop, args.buf)
+		for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
+			vim.wo[win][0].foldmethod = "manual"
+		end
+	end,
+})

@@ -6,6 +6,9 @@ return { -- Pin the enclosing function/class/block at the top of the window
 		max_lines = 0,
 		trim_scope = "outer",
 		mode = "topline",
+		on_attach = function(buf)
+			return not require("user.bigfile").is_big(buf)
+		end,
 	},
 	keys = {
 		{
