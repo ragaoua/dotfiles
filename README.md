@@ -36,7 +36,6 @@ make bash
 
 Then:
 
-- Add the content of `bash/PS1.sh` somewhere in the `/etc/bashrc` file.
 - Add `stty werase undef` to "`/etc/bashrc`."
 
 ## Command Palette
