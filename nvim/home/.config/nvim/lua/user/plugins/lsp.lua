@@ -349,12 +349,18 @@ return {
 			}
 
 			local lint_augroup = vim.api.nvim_create_augroup("nvim-lint", { clear = true })
-			vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
+			-- Lint once when a file is read, then after edits; not on every buffer switch
+			vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "InsertLeave" }, {
 				group = lint_augroup,
 				callback = function()
 					lint.try_lint()
 				end,
 			})
+			-- The plugin loads on BufReadPost, so the autocmd above misses that first read.
+			-- Deferred so the filetype is detected first.
+			vim.schedule(function()
+				lint.try_lint()
+			end)
 		end,
 	},
 }
