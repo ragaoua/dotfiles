@@ -46,8 +46,8 @@ if [ -z "$window_initial_index" ] ; then
 
   tmux new-window -t "${window_target_index}" -c "$path" -n "$window_name" ${window_shell_command:+"$SHELL -lic \"$window_shell_command\""}
 else
-  if [ -n "$last_window_index" ] && [ "$last_window_index" -le "$window_target_index" ] ; then
-    # Window exists and its target index isn't is use > move it there
+  if [ -n "$last_window_index" ] && [ "$last_window_index" -lt "$window_target_index" ] ; then
+    # Window exists and its target index isn't in use > move it there
     tmux move-window -s "$window_initial_index" -t "$window_target_index"
   else
     # Window exists but its index may be occupied by another one >
