@@ -219,8 +219,6 @@ return {
 				},
 			})
 
-			local capabilities = require("blink.cmp").get_lsp_capabilities()
-
 			local servers = {
 				-- Lua
 				lua_ls = {
@@ -321,18 +319,17 @@ return {
 			vim.list_extend(ensure_installed, tools)
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
+			-- Register per-server settings; they're merged on top of nvim-lspconfig's defaults
+			-- and blink.cmp's capabilities (which blink registers for "*" itself).
+			for name, cfg in pairs(servers) do
+				vim.lsp.config(name, cfg)
+			end
+
+			-- mason-lspconfig v2 calls vim.lsp.enable() on every installed server
 			require("mason-lspconfig").setup({
-				ensure_installed = {}, -- explicitly set to an empty table (we'll populate installs via mason-tool-installer)
-				automatic_installation = false,
-				handlers = {
-					function(server_name)
-						local server = servers[server_name] or {}
-						-- This handles overriding only values explicitly passed
-						-- by the server configuration above. Useful when disabling
-						-- certain features of an LSP on a per-server basis.
-						server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-						require("lspconfig")[server_name].setup(server)
-					end,
+				ensure_installed = {}, -- installs are handled by mason-tool-installer
+				automatic_enable = {
+					exclude = { "jdtls" }, -- started by nvim-java
 				},
 			})
 		end,
