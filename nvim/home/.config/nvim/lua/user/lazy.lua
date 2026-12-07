@@ -27,8 +27,7 @@ require("lazy").setup({
 		notify = false,
 	},
 	checker = {
-		enabled = true, -- check for plugin updates periodically
-		notify = false, -- don't notify on update
+		enabled = false, -- no hourly background `git fetch` of every plugin; update with :Lazy
 	},
 	performance = {
 		rtp = {
