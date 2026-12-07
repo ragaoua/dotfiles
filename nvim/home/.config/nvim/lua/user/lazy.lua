@@ -19,7 +19,7 @@ require("lazy").setup({
 		{ import = "user.plugins" },
 	},
 	defaults = {
-		lazy = false,
+		lazy = true, -- plugins load on their event/cmd/keys/ft; eager ones set lazy = false
 		version = false, -- always use the latest git commit
 	},
 	change_detection = {

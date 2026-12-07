@@ -7,16 +7,25 @@ return {
 		"nvim-treesitter/nvim-treesitter",
 		"lewis6991/async.nvim",
 	},
-	opts = {},
-	config = function()
-		vim.keymap.set("n", "<leader>r", function()
-			return require("refactoring").select_refactor()
-		end)
+	keys = {
+		{
+			"<leader>r",
+			function()
+				return require("refactoring").select_refactor()
+			end,
+			desc = "Refactor",
+		},
 		-- In visual mode, go through the ex command so Visual mode is left first
 		-- and the '< '> / '[ '] marks point at the selection (otherwise the
 		-- extraction picks up line 1). You then type the function name after the prompt.
-		vim.keymap.set("x", "<leader>r", function()
-			require("refactoring").select_refactor({ prefer_ex_cmd = true })
-		end)
-	end,
+		{
+			"<leader>r",
+			function()
+				require("refactoring").select_refactor({ prefer_ex_cmd = true })
+			end,
+			mode = "x",
+			desc = "Refactor selection",
+		},
+	},
+	config = function() end, -- no setup() call, as before
 }

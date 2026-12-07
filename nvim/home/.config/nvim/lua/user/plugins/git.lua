@@ -1,6 +1,7 @@
 return {
 	{
 		"lewis6991/gitsigns.nvim",
+		event = { "BufReadPre", "BufNewFile" },
 		opts = {
 			signs = {
 				add = { text = "+" },
@@ -75,6 +76,7 @@ return {
 	},
 	{
 		"tpope/vim-fugitive",
+		lazy = false,
 		config = function()
 			local function fugitive_toggle()
 				for _, win in ipairs(vim.api.nvim_list_wins()) do

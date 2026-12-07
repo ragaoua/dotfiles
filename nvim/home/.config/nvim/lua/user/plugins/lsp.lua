@@ -12,11 +12,13 @@ return {
 	},
 	{
 		"neovim/nvim-lspconfig",
+		event = { "BufReadPre", "BufNewFile" },
 		dependencies = {
 			{ "b0o/SchemaStore.nvim", lazy = true },
 			"nvim-telescope/telescope.nvim",
 
-			{ "mason-org/mason.nvim", opts = {} },
+			-- Eager: it puts its tools (formatters, linters) on PATH for conform and nvim-lint
+			{ "mason-org/mason.nvim", lazy = false, opts = {} },
 			"mason-org/mason-lspconfig.nvim",
 			"WhoIsSethDaniel/mason-tool-installer.nvim",
 
