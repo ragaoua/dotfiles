@@ -10,3 +10,8 @@ background-image-fit = cover
 background-image-position = center
 
 font-feature = -calt, -liga, -dlig
+
+# No title bar, so the background image covers the whole window; pad the top
+# so tmux's status line (status-position top) isn't flush with the edge
+macos-titlebar-style = hidden
+window-padding-y = 10,0
