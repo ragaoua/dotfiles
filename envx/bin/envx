@@ -36,8 +36,9 @@ Commands:
   rm [-f] <ns> [<VAR>]         Remove a variable, or a whole namespace
   protect <ns> <VAR>...        Encrypt variables
   unprotect <ns> <VAR>...      Decrypt variables back to plain files
-  run <nss> [<VAR>...] -- <cmd>
-                               Run a command with the namespaces' variables (or only the given ones)
+  run <nss> [<VAR>...] [<VAR>=<value>...] -- <cmd>
+                               Run a command with the namespaces' variables (or only the given ones),
+                               VAR=value setting or overriding a variable for this run only
   shell <nss>                  Start \$SHELL with the namespaces' variables
   export <nss> [<VAR>...]      Print variables in .env format
 
@@ -224,7 +225,8 @@ var_source() {
 }
 
 # Calls the given function with the name and value of the given variables of
-# NAMESPACES (all of them when none is given). Checks that they all exist
+# NAMESPACES (all of them when none is given), except those listed in
+# SKIP_VARS (space-separated), which are never read. Checks that they all exist
 # first, then stops at the first failure, such as a cancelled passphrase
 # prompt, rather than prompting again for the next variable.
 each_var() {
@@ -236,9 +238,11 @@ each_var() {
   fi
   for var in "$@"; do
     validate_var "${var}"
+    [[ " ${SKIP_VARS:-} " == *" ${var} "* ]] && continue
     var_source "${var}" >/dev/null || die "no such variable: ${var} (in ${NS_LIST})"
   done
   for var in "$@"; do
+    [[ " ${SKIP_VARS:-} " == *" ${var} "* ]] && continue
     ns="$(var_source "${var}")"
     value="$(read_var "${ns}" "${var}")" || die "failed to read ${ns}/${var}"
     "${fn}" "${var}" "${value}"
@@ -461,22 +465,36 @@ cmd_unprotect() {
 }
 
 cmd_run() {
-  local ns="${1:-}"
-  local vars=()
+  local ns="${1:-}" override
+  local vars=() overrides=()
 
   [ $# -gt 0 ] && shift
   while [ $# -gt 0 ] && [ "$1" != "--" ]; do
-    vars+=("$1")
+    if [[ "$1" == *=* ]]; then
+      validate_var "${1%%=*}"
+      overrides+=("$1")
+    else
+      vars+=("$1")
+    fi
     shift
   done
   [ -n "${ns}" ] && [ "${1:-}" = "--" ] && [ $# -ge 2 ] ||
-    die "usage: envx run <ns>[,<ns>...] [<VAR>...] -- <cmd> [args]"
+    die "usage: envx run <ns>[,<ns>...] [<VAR>...] [<VAR>=<value>...] -- <cmd> [args]"
   shift
 
   split_namespaces "${ns}"
+  # Overridden variables are not read from the store (no passphrase prompt for
+  # them), and don't need to exist in it
+  SKIP_VARS=""
+  for override in ${overrides[@]+"${overrides[@]}"}; do
+    SKIP_VARS="${SKIP_VARS} ${override%%=*}"
+  done
   # "${vars[@]}" on an empty array fails under bash 3.2 with set -u, and is
   # fine otherwise
   each_var export_var ${vars[@]+"${vars[@]}"}
+  for override in ${overrides[@]+"${overrides[@]}"}; do
+    export_var "${override%%=*}" "${override#*=}"
+  done
   export ENVX_NAMESPACE="${ns}"
   exec "$@"
 }
