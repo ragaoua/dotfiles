@@ -11,6 +11,10 @@ background-image-position = center
 
 font-feature = -calt, -liga, -dlig
 
+# Send Ctrl-Tab to the shell as CSI u (for fzf-tab-completion, see
+# fzf/profile.d/zz-fzf.sh) instead of switching to the next tab
+keybind = ctrl+tab=csi:9;5u
+
 # No title bar, so the background image covers the whole window; pad the top
 # so tmux's status line (status-position top) isn't flush with the edge
 macos-titlebar-style = hidden
