@@ -236,7 +236,7 @@ check-further-callbacks = true
     ################################## MODES ##################################
     ###########################################################################
     ###########################################################################
-    alt-shift-comma = 'mode service'
+    alt-comma = 'mode service'
     alt-esc = 'mode passthrough'
 
 [mode.service.binding]
