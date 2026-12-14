@@ -29,8 +29,10 @@ Commands:
                                (re-encrypts existing ones)
   ls [<ns>]                    List namespaces, or the variables of a namespace
   get <ns> <VAR>               Print the value of a variable
-  set [-p] <ns> <VAR>          Set a variable (value prompted, or read from stdin),
-                               protected with -p. A protected variable stays protected.
+  set [-p] <ns> <VAR>[=<value>]
+                               Set a variable (value given, prompted, or read from stdin),
+                               protected with -p. A protected variable stays protected,
+                               and its value can't be given as VAR=value.
   edit [-p] <ns> <VAR>         Edit a variable (or create it) in \$VISUAL or \$EDITOR,
                                protected with -p. A protected variable stays protected.
   rm [-f] <ns> [<VAR>]         Remove a variable, or a whole namespace
@@ -300,21 +302,31 @@ cmd_get() {
 }
 
 cmd_set() {
-  local protect=0 ns var
+  local protect=0 inline ns var
 
   if [ "${1:-}" = "-p" ]; then
     protect=1
     shift
   fi
-  [ $# -eq 2 ] || die "usage: envx set [-p] <ns> <VAR>"
+  [ $# -eq 2 ] || die "usage: envx set [-p] <ns> <VAR>[=<value>]"
   ns="$1"
   var="$2"
+  inline=0
+  if [[ "${var}" == *=* ]]; then
+    inline=1
+    VALUE="${var#*=}"
+    var="${var%%=*}"
+  fi
   validate_ns "${ns}"
   validate_var "${var}"
   [ "$(var_state "${ns}" "${var}")" = protected ] && protect=1
+  # A value given on the command line ends up in the shell history and in ps:
+  # never for a protected variable
+  [ "${inline}" = 1 ] && [ "${protect}" = 1 ] &&
+    die "${ns}/${var} is protected: give its value at the prompt or on stdin, not as ${var}=<value>"
   [ "${protect}" = 1 ] && require_store
 
-  read_value "${ns}/${var}" "${protect}"
+  [ "${inline}" = 1 ] || read_value "${ns}/${var}" "${protect}"
   save_var "${ns}" "${var}" "${protect}" "${VALUE}"
 }
 
