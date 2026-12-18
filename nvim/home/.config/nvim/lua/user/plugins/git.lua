@@ -67,10 +67,7 @@ return {
 			)
 
 			-- Diff
-			vim.keymap.set("n", "<leader>gd", gs.diffthis, { desc = "Gitsigns: Diff this" })
-			vim.keymap.set("n", "<leader>gD", function()
-				gs.diffthis("~")
-			end, { desc = "Gitsigns: Diff this against last commit" })
+			vim.keymap.set("n", "<leader>gd", gs.diffthis, { desc = "Gitsigns: Diff this against the index" })
 			vim.keymap.set("n", "<leader>gtd", gs.toggle_deleted, { desc = "Gitsigns: Toggle deleted" })
 		end,
 	},
