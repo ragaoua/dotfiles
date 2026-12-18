@@ -15,6 +15,10 @@ vim.keymap.set("n", "<Esc>", ":nohlsearch<CR>", { desc = "Clear search highlight
 vim.keymap.set("n", "<C-d>", "<C-d>zz", { desc = "Half page down (centered)" })
 vim.keymap.set("n", "<C-u>", "<C-u>zz", { desc = "Half page up (centered)" })
 
+-- Horizontal scrolling (needs nowrap)
+vim.keymap.set("n", "<C-f>", "4zl", { desc = "Scroll right" })
+vim.keymap.set("n", "<C-b>", "4zh", { desc = "Scroll left" })
+
 -- Delete without yanking
 -- vim.keymap.set({ "n", "v" }, "<leader>d", '"_d', { desc = "Delete without yanking" })
 vim.keymap.set({ "n", "v" }, "x", '"_x', { desc = "Delete char without yanking" })
