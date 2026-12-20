@@ -264,6 +264,9 @@ return {
 				-- Typst
 				tinymist = {},
 
+				-- Terraform
+				terraformls = {},
+
 				-- Yaml
 				yamlls = {
 					settings = {
@@ -312,6 +315,7 @@ return {
 				"htmlhint",
 				"markdownlint",
 				"shellcheck",
+				"tflint",
 
 				-- Java debugging
 				"java-debug-adapter",
@@ -331,7 +335,10 @@ return {
 			require("mason-lspconfig").setup({
 				ensure_installed = {}, -- installs are handled by mason-tool-installer
 				automatic_enable = {
-					exclude = { "jdtls" }, -- started by nvim-java
+					exclude = {
+						"jdtls", -- started by nvim-java
+						"tflint", -- run as a CLI linter through nvim-lint
+					},
 				},
 			})
 		end,
@@ -348,6 +355,16 @@ return {
 				html = { "htmlhint" },
 				markdown = { "markdownlint" },
 				sh = { "shellcheck" },
+				terraform = { "tflint" },
+			}
+
+			-- The default runs `tflint --recursive` from nvim's cwd, which walks the whole
+			-- repo (node_modules included). Lint only the module of the current file instead.
+			lint.linters.tflint.args = {
+				"--format=json",
+				function()
+					return "--chdir=" .. vim.fn.expand("%:p:h")
+				end,
 			}
 
 			local lint_augroup = vim.api.nvim_create_augroup("nvim-lint", { clear = true })

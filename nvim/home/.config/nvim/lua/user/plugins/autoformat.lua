@@ -63,6 +63,8 @@ return {
 				typst = { "typstyle" },
 				sh = { "shfmt" },
 				bash = { "shfmt" },
+				terraform = { "terraform_fmt" },
+				["terraform-vars"] = { "terraform_fmt" },
 				["_"] = { "trim_whitespace" },
 			},
 		},
