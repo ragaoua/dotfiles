@@ -107,6 +107,7 @@ tig:
 .PHONY: tmux
 tmux:
 	stow --no-folding --dir tmux --target "$(HOME)" home
+	sudo stow --no-folding --dir tmux --target "/usr/local/bin" bin
 	tmux source-file "$(HOME)/.config/tmux/tmux.conf"
 	@echo "Tmux config installed and applied"
 

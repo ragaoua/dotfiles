@@ -63,8 +63,9 @@ git submodule update --init fzf/vendor/fzf-tab-completion
 make fzf
 ```
 
-Ctrl-Tab opens [fzf-tab-completion](https://github.com/lincheney/fzf-tab-completion)
-(bash completions picked in fzf). It relies on the Ghostty and tmux configs
+Ctrl-Tab opens
+[fzf-tab-completion](https://github.com/lincheney/fzf-tab-completion) (bash
+completions picked in fzf). It relies on the Ghostty and tmux configs
 (`make ghostty tmux`) to send Ctrl-Tab to the shell.
 
 To update fzf-tab-completion:

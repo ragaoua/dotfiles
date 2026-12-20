@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Rebuild tmux from a tmux-save snapshot.
+
+1. Layout: recreate every session, window (index, name, layout) and pane (cwd).
+2. Claude: in each pane that ran Claude, run `claude --resume <sessionId>` (plus its original flags).
+3. Neovim: in each pane that ran Neovim, reopen its saved session (`nvim -S`).
+4. Anything else: run the pane's saved foreground command again (htop, tail -f, a dev server...).
+
+Usage:
+  tmux-restore                     restore ~/.local/state/tmux-snapshots/latest into the default server
+  tmux-restore -L test --dry-run   rehearse on a throwaway server: Claude and other commands
+                                   are typed, not run, and Neovim opens read-only
+  tmux-restore --snapshot DIR      use a specific snapshot
+  tmux-restore --only a,b          restore only these sessions
+Sessions that already exist are left alone.
+"""
+import argparse, json, os, shlex, subprocess, sys
+
+# XDG state dir: kept across reboots, not wiped by cache cleaners.
+ROOT = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"),
+                    "tmux-snapshots")
+HOME = os.path.expanduser("~")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("-L", dest="socket")
+    ap.add_argument("--snapshot", default=os.path.join(ROOT, "latest"))
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--only")
+    a = ap.parse_args()
+    T = ["tmux"] + (["-L", a.socket] if a.socket else [])
+
+    def tmux(*args, check=True):
+        r = subprocess.run(T + list(args), capture_output=True, text=True)
+        if check and r.returncode != 0:
+            raise RuntimeError(f"tmux {' '.join(args)}: {r.stderr.strip()}")
+        return r
+
+    def send(target, text, enter=True):
+        tmux("send-keys", "-t", target, "-l", text)
+        if enter:
+            tmux("send-keys", "-t", target, "Enter")
+
+    def d(path):
+        return path if os.path.isdir(path) else HOME
+
+    with open(os.path.join(a.snapshot, "manifest.json")) as fh:
+        manifest = json.load(fh)
+    only = set(a.only.split(",")) if a.only else None
+    existing = set(tmux("list-sessions", "-F", "#{session_name}", check=False).stdout.split())
+    todo = [s for s in manifest["sessions"] if (not only or s["name"] in only)]
+
+    # 1. Layout
+    claude_panes, nvim_panes, other_panes = [], [], []
+    for s in todo:
+        name = s["name"]
+        if name in existing:
+            print(f"skip {name}: session already exists")
+            continue
+        for i, w in enumerate(s["windows"]):
+            cols, rows = w["layout"].split(",")[1].split("{")[0].split("[")[0].split("x")
+            first_cwd = d(w["panes"][0]["cwd"])
+            if i == 0:
+                tmux("new-session", "-d", "-s", name, "-n", w["name"], "-c", first_cwd, "-x", cols, "-y", rows)
+                cur = tmux("display", "-p", "-t", f"={name}:", "#{window_index}").stdout.strip()
+                if cur != str(w["index"]):
+                    tmux("move-window", "-s", f"={name}:{cur}", "-t", f"={name}:{w['index']}")
+            else:
+                tmux("new-window", "-d", "-t", f"={name}:{w['index']}", "-n", w["name"], "-c", first_cwd)
+            wt = f"={name}:{w['index']}"
+            tmux("resize-window", "-t", wt, "-x", cols, "-y", rows, check=False)
+            for p in w["panes"][1:]:
+                tmux("split-window", "-d", "-t", wt, "-c", d(p["cwd"]))
+            if len(w["panes"]) > 1 and tmux("select-layout", "-t", wt, w["layout"], check=False).returncode:
+                tmux("select-layout", "-t", wt, "tiled", check=False)
+            # resize-window above sets window-size=manual, which pins the window to the saved size;
+            # unset it so the window follows the terminal again (split proportions are kept).
+            tmux("set-option", "-u", "-w", "-t", wt, "window-size", check=False)
+            tmux("set-option", "-w", "-t", wt, "automatic-rename", "on" if w["automatic_rename"] else "off")
+            ids = tmux("list-panes", "-t", wt, "-F", "#{pane_id}").stdout.split()
+            for pid, p in zip(ids, w["panes"]):
+                if p.get("claude"):
+                    claude_panes.append((pid, p))
+                elif p.get("nvim"):
+                    nvim_panes.append((pid, p))
+                elif p.get("command"):
+                    other_panes.append((pid, p))
+                if p["active"]:
+                    tmux("select-pane", "-t", pid)
+        for w in s["windows"]:
+            if w["active"]:
+                tmux("select-window", "-t", f"={name}:{w['index']}")
+        print(f"restored layout of {name}")
+
+    # 2. Claude sessions
+    for pid, p in claude_panes:
+        c = p["claude"]
+        if c["cwd"] != p["cwd"]:
+            send(pid, "cd " + shlex.quote(d(c["cwd"])))
+        if c["resumable"]:
+            send(pid, shlex.join(["claude", "--resume", c["session_id"]] + c["flags"]), enter=not a.dry_run)
+        else:
+            send(pid, f"# Claude session {c['session_id']} ({c['name']}) had no transcript; starting fresh")
+            send(pid, shlex.join(["claude"] + c["flags"]), enter=False)
+    print(f"{len(claude_panes)} Claude sessions {'typed (dry run)' if a.dry_run else 'resumed'}")
+
+    # 3. Neovim sessions (dry run: read-only, no swap files, so it can't clash with live editors)
+    for pid, p in nvim_panes:
+        n = p["nvim"]
+        cmd = ["nvim"] + (["-n", "-R"] if a.dry_run else []) + ["-S", os.path.join(a.snapshot, "nvim", os.path.basename(n["session_file"]))]
+        if n["neotree"]:
+            cmd += ["-c", "lua vim.defer_fn(function() pcall(vim.cmd, 'Neotree show') end, 200)"]
+        send(pid, shlex.join(cmd))
+    print(f"{len(nvim_panes)} Neovim sessions reopened")
+
+    # 4. Any other foreground command
+    for pid, p in other_panes:
+        send(pid, p["command"], enter=not a.dry_run)
+    print(f"{len(other_panes)} other commands {'typed (dry run)' if a.dry_run else 'started'}")
+    print("Attach with: " + " ".join(T) + " attach")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
