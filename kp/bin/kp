@@ -28,6 +28,8 @@ Commands:
                        encrypted for the gpg key(s)
   ls                   List entries
   copy <entry>         Copy the password of an entry to the clipboard, cleared after ${KEEPASS_CLIP_TIME}s
+  show <entry>         Print the password of an entry, for use by other tools
+  pick [query]         Pick an entry with fzf and print its path
   --popup              Open the interactive picker in a tmux popup
 
 Environment:
@@ -174,6 +176,30 @@ cmd_copy() {
   copy_entry "$1"
 }
 
+cmd_show() {
+  local value
+
+  [ $# -eq 1 ] || die "usage: kp.sh show <entry>"
+  require_tools
+  unlock
+  value="$(kpcli show -s -a Password "${KEEPASS_DB}" "$1")" || die "failed to read $1"
+  [ -n "${value}" ] || die "no password in $1"
+  printf '%s\n' "${value}"
+}
+
+cmd_pick() {
+  local entries
+
+  command -v fzf >/dev/null 2>&1 || die "fzf required"
+  require_tools
+  unlock
+  entries="$(list_entries)" ||
+    die "failed to open ${KEEPASS_DB} (password changed? run: kp.sh init <gpg-id>)"
+  fzf --height=40% --border --layout=reverse --prompt='kp> ' \
+    --header="${KEEPASS_PICK_HEADER:-Enter: select entry}" \
+    --query="${1:-}" <<<"${entries}"
+}
+
 # The database password is decrypted once, before listing, and kept for the
 # whole session: picking can take as long as needed.
 cmd_interactive() {
@@ -219,6 +245,8 @@ case "${command}" in
 init) cmd_init "$@" ;;
 ls) cmd_ls ;;
 copy) cmd_copy "$@" ;;
+show) cmd_show "$@" ;;
+pick) cmd_pick "$@" ;;
 -h | --help | help) usage ;;
 *)
   usage >&2
