@@ -22,6 +22,11 @@ command_palette:
 	sudo stow --dir command_palette --target /etc/profile.d profile.d
 	@echo "Command palette installed"
 
+.PHONY: csql
+csql:
+	sudo stow --no-folding --dir csql --target "/usr/local/bin" bin
+	@echo "Csql installed"
+
 .PHONY: envx
 envx:
 	sudo stow --no-folding --dir envx --target "/usr/local/bin" bin

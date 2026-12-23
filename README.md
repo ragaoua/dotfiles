@@ -45,6 +45,16 @@ brew install fzf jq
 make command_palette
 ```
 
+## Csql
+
+Prerequisites: [kp](#kp)
+
+```bash
+brew install libpq fzf
+gcloud components install cloud-sql-proxy
+make kp csql
+```
+
 ## Envx
 
 ```bash
